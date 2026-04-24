@@ -34,4 +34,23 @@ app.all(/.*/, (req, res) => {
   throw ApiError.notFound(`Route ${req.originalUrl} not found`);
 });
 
+// Simple Global Error Handler
+app.use((err, req, res, next) => {
+  console.error("Error:", err.message);
+  
+  if (err instanceof ApiError) {
+    return res.status(err.statusCode).json({
+      success: false,
+      message: err.message,
+      data: null,
+    });
+  }
+
+  res.status(500).json({
+    success: false,
+    message: "Internal server error",
+    data: null,
+  });
+});
+
 export default app;
